@@ -102,6 +102,7 @@ to{opacity:1; transform:translateX(0);}
 /* القلوب */
 .heart{
 position:absolute;
+right:20px;
 bottom:0;
 font-size:22px;
 animation:up 3s linear forwards;
@@ -122,7 +123,7 @@ opacity:0.9;
 <div class="overlay">
 
 <div id="name">🔴 سرور LIVE</div>
-<div id="viewer">👀 650</div>
+<div id="viewer">👀 10</div>
 
 <div id="comments"></div>
 
@@ -134,34 +135,65 @@ opacity:0.9;
 
 <script>
 
-/* الكاميرا */
+/* ===== الكاميرا ===== */
 navigator.mediaDevices.getUserMedia({video:true,audio:false})
 .then(stream=>{
 document.getElementById("video").srcObject = stream;
 });
 
-/* ===== المشاهدين ===== */
-let viewers = Math.floor(Math.random() * 100 + 600);
+
+/* ===== تنسيق الأرقام ===== */
+function formatViews(num){
+if(num < 1000) return num;
+if(num < 10000) return (num/1000).toFixed(1).replace(".0","") + "K";
+if(num < 1000000) return Math.floor(num/1000) + "K";
+return (num/1000000).toFixed(1).replace(".0","") + "M";
+}
+
+/* ===== المشاهدين الذكي ===== */
+
+let viewers = 10;
 
 setInterval(()=>{
 
-let change = Math.floor(Math.random() * 60 - 25); 
-viewers += change;
+let change = 0;
 
-/* زيادة عشوائية بسيطة */
-if(Math.random() < 0.25){
-viewers += Math.floor(Math.random() * 30);
+if(viewers < 50){
+change = Math.floor(Math.random()*4 + 1);
+}
+else if(viewers < 100){
+change = Math.floor(Math.random()*6 + 2);
+}
+else if(viewers < 200){
+change = Math.floor(Math.random()*10 + 3);
+}
+else if(viewers < 500){
+change = Math.floor(Math.random()*20 - 5);
+}
+else if(viewers < 1000){
+change = Math.floor(Math.random()*30 - 10);
+}
+else if(viewers < 5000){
+change = Math.floor(Math.random()*80 - 30);
+}
+else{
+change = Math.floor(Math.random()*120 - 60);
 }
 
-/* حدود */
-if(viewers < 300) viewers = 300;
-if(viewers > 5000) viewers = 5000;
+viewers += change;
 
-/* عرض */
+if(Math.random() < 0.20){
+viewers += Math.floor(Math.random()*50);
+}
+
+if(viewers < 10){
+viewers = 10;
+}
+
 document.getElementById("viewer").innerText =
-"👀 " + viewers.toLocaleString();
+"👀 " + formatViews(viewers);
 
-},1500);
+},1200);
 
 
 /* ===== التعليقات ===== */
@@ -204,15 +236,16 @@ setTimeout(()=>div.remove(),4000);
 
 /* ===== القلوب ===== */
 setInterval(()=>{
+
 let heart = document.createElement("div");
 heart.className = "heart";
 heart.innerText = "❤️";
-heart.style.left = Math.random()*100 + "%";
 
 document.body.appendChild(heart);
 
 setTimeout(()=>heart.remove(),3000);
-},400);
+
+},500);
 
 </script>
 
