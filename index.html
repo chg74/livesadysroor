@@ -7,71 +7,103 @@
 <style>
 body{
 margin:0;
-background:black;
 overflow:hidden;
+background:black;
 font-family:Tahoma;
-color:white;
 }
 
 /* الكاميرا */
 #video{
 position:absolute;
-left:0;
-top:0;
-width:70%;
+width:100%;
 height:100%;
-object-fit:cover; /* مهم عشان ما يقطعش الصورة */
-background:#111;
-transform: scaleX(-1); /* زي تيك توك (سيلفي) */
+object-fit:cover;
+transform: scaleX(-1);
 }
 
-/* الجنب */
-#side{
+/* واجهة شفافة */
+.overlay{
 position:absolute;
-right:0;
 top:0;
-width:30%;
+width:100%;
 height:100%;
-background:#0b0b0b;
-padding:10px;
-box-sizing:border-box;
-overflow:hidden;
+pointer-events:none;
 }
 
-#viewer{
-font-size:18px;
-color:#00ffcc;
-margin-bottom:10px;
-}
-
+/* الاسم */
 #name{
+position:absolute;
+top:10px;
+right:10px;
+color:white;
 font-size:18px;
-margin-bottom:10px;
-color:#ffcc00;
+background:rgba(0,0,0,0.35);
+padding:6px 10px;
+border-radius:10px;
 }
 
+/* المشاهدين */
+#viewer{
+position:absolute;
+top:10px;
+left:10px;
+color:#00ffcc;
+font-size:16px;
+background:rgba(0,0,0,0.35);
+padding:6px 10px;
+border-radius:10px;
+}
+
+/* التحكم */
+#controls{
+position:absolute;
+bottom:20px;
+left:10px;
+pointer-events:auto;
+}
+
+button{
+background:rgba(255,0,0,0.7);
+color:white;
+border:none;
+padding:8px 10px;
+margin-top:5px;
+border-radius:8px;
+cursor:pointer;
+}
+
+/* التعليقات */
 #comments{
+position:absolute;
+right:10px;
+bottom:60px;
+width:260px;
 height:70%;
 overflow:hidden;
+display:flex;
+flex-direction:column-reverse;
+gap:8px;
 }
 
 .comment{
-font-size:14px;
-margin-bottom:10px;
-animation:fade 0.5s;
+background:rgba(0,0,0,0.35);
+color:white;
+padding:6px 10px;
+border-radius:12px;
+font-size:13px;
+animation:fade 0.4s;
 }
 
 @keyframes fade{
-from{opacity:0; transform:translateY(10px);}
-to{opacity:1; transform:translateY(0);}
+from{opacity:0; transform:translateX(20px);}
+to{opacity:1; transform:translateX(0);}
 }
 
-/* ❤️ القلوب */
+/* القلوب */
 .heart{
 position:absolute;
 bottom:0;
-font-size:24px;
-color:red;
+font-size:22px;
 animation:up 3s linear forwards;
 opacity:0.9;
 }
@@ -80,61 +112,57 @@ opacity:0.9;
 0%{transform:translateY(0); opacity:1;}
 100%{transform:translateY(-100vh); opacity:0;}
 }
-
-button{
-width:100%;
-padding:8px;
-margin-top:5px;
-background:red;
-color:white;
-border:none;
-cursor:pointer;
-}
 </style>
 </head>
 
 <body>
 
-<video id="video" autoplay muted playsinline></video>
+<video id="video" autoplay playsinline></video>
 
-<div id="side">
-<div id="name">🔴 سرور - LIVE</div>
-<div id="viewer">👀 المشاهدين: 120</div>
+<div class="overlay">
 
-<button onclick="toggleComments()">تشغيل/إيقاف التعليقات</button>
-<button onclick="toggleHearts()">تشغيل/إيقاف القلوب</button>
+<div id="name">🔴 سرور LIVE</div>
+<div id="viewer">👀 650</div>
+
+<div id="comments"></div>
+
+<div id="controls">
+<button onclick="toggleComments()">تشغيل / إيقاف الكومنتات</button>
+</div>
 
 </div>
 
 <script>
 
-/* ===== الكاميرا ===== */
+/* الكاميرا */
 navigator.mediaDevices.getUserMedia({video:true,audio:false})
 .then(stream=>{
 document.getElementById("video").srcObject = stream;
-})
-.catch(err=>{
-alert("مش قادر أفتح الكاميرا");
 });
 
 /* ===== المشاهدين ===== */
-let viewers = 120;
+let viewers = Math.floor(Math.random() * 100 + 600);
 
-function updateViewers(){
-let change = Math.floor(Math.random()*30 - 15);
+setInterval(()=>{
+
+let change = Math.floor(Math.random() * 60 - 25); 
 viewers += change;
 
-if(viewers < 30) viewers = 30;
+/* زيادة عشوائية بسيطة */
+if(Math.random() < 0.25){
+viewers += Math.floor(Math.random() * 30);
+}
+
+/* حدود */
+if(viewers < 300) viewers = 300;
 if(viewers > 5000) viewers = 5000;
 
-if(Math.random() < 0.3){
-viewers += Math.floor(Math.random()*10);
-}
-
+/* عرض */
 document.getElementById("viewer").innerText =
-"👀 المشاهدين: " + viewers.toLocaleString();
-}
-setInterval(updateViewers, 1500);
+"👀 " + viewers.toLocaleString();
+
+},1500);
+
 
 /* ===== التعليقات ===== */
 let commentsOn = true;
@@ -150,12 +178,16 @@ let comments = [
 "الأغنية حلوة 🔥",
 "احبك من الكويت",
 "وحشتني 💔",
-"انت توب 💪",
+"انت الاسطورة 🙏",
 "فينك يا بطل",
-"استمر 🔥"
+"استمر 🔥",
+"انت جامد 🔥🔥",
+"تحياتي ليك ❤️",
+"رجعنا ليك يا بطل",
+"استمر يا عالمي 💪"
 ];
 
-function addComment(){
+setInterval(()=>{
 if(!commentsOn) return;
 
 let c = comments[Math.floor(Math.random()*comments.length)];
@@ -164,38 +196,25 @@ let div = document.createElement("div");
 div.className = "comment";
 div.innerText = c;
 
-document.getElementById("side").appendChild(div);
+document.getElementById("comments").appendChild(div);
 
-setTimeout(()=>div.remove(), 5000);
-}
-setInterval(addComment, 1200);
+setTimeout(()=>div.remove(),4000);
+},1200);
 
-/* ===== القلوب ❤️ ===== */
-let heartsOn = true;
 
-function toggleHearts(){
-heartsOn = !heartsOn;
-}
-
-function createHeart(){
-
-if(!heartsOn) return;
-
+/* ===== القلوب ===== */
+setInterval(()=>{
 let heart = document.createElement("div");
 heart.className = "heart";
 heart.innerText = "❤️";
-
-// مكان عشوائي على يمين الشاشة
-heart.style.left = (Math.random()*30 + 5) + "%";
+heart.style.left = Math.random()*100 + "%";
 
 document.body.appendChild(heart);
 
 setTimeout(()=>heart.remove(),3000);
-}
-
-setInterval(createHeart, 300);
+},400);
 
 </script>
 
 </body>
-  </html>
+</html>
